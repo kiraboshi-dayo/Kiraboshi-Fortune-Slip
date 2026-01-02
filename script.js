@@ -1,76 +1,87 @@
-drawButton.addEventListener('click', () => {
+// キャッシュしておく要素参照
+const drawButton = document.getElementById('drawButton');
+const resultDisplay = document.getElementById('resultDisplay');
+const resultImage = document.getElementById('resultImage');
+const imageModal = document.getElementById('imageModal');
+const modalImage = document.getElementById('modalImage');
+const modalClose = document.getElementById('modalClose');
+const modalSave = document.getElementById('modalSave');
 
-    // 既存のクラスを削除
-    resultDisplay.className = '';
-    document.body.className = '';
-
-    // 表示テキストはクリアして、画像のみ表示する
-    resultDisplay.textContent = '';
-
-    // 画像要素を取得
-    const resultImage = document.getElementById('resultImage');
-    resultImage.style.display = 'none';
-    resultImage.src = '';
-
-    // 画像パターン（daikichi_1.PNG ～ daikichi_8.PNG）をランダムに選ぶ
-    const imageIndex = Math.floor(Math.random() * 8) + 1;
-    const daikichiSrc = `daikichi_${imageIndex}.PNG`;
-
-    // 画像のみをランダム表示（テキストは表示しない）
-    document.body.classList.add(`daikichi_${imageIndex}`);
-    resultImage.src = daikichiSrc;
-    resultImage.alt = `おみくじ画像（パターン${imageIndex}）`;
-    // 選択したパターン番号を data 属性に保存（モーダル用）
-    resultImage.dataset.pattern = imageIndex;
-    resultImage.style.display = 'block';
-
-    // ボタンの文言を「もういっかい引く」に変更
-    const drawButton = document.getElementById('drawButton');
-    if (drawButton) {
-        drawButton.textContent = 'もういっかい引く';
-        drawButton.setAttribute('aria-label', 'もういっかい引く');
-    }
-
-    // --- モーダル関連の処理 ---
-    const imageModal = document.getElementById('imageModal');
-    const modalImage = document.getElementById('modalImage');
-    const modalClose = document.getElementById('modalClose');
-    const modalSave = document.getElementById('modalSave');
-
-    // 画像クリックでモーダルを開く
-    resultImage.style.cursor = 'pointer';
-    resultImage.addEventListener('click', () => {
-        if (!resultImage.src) return;
-        modalImage.src = resultImage.src;
-        modalImage.alt = resultImage.alt;
-        // 保存リンクをセット（ダウンロード名にパターン番号を付与）
-        const idx = resultImage.dataset.pattern || '0';
-        modalSave.href = resultImage.src;
-        modalSave.download = `omikuji_daikichi_${idx}.PNG`;
-        imageModal.setAttribute('aria-hidden', 'false');
+// モーダルを開く処理（確実にアニメーションが発火するように RAF を使う）
+function openModal() {
+    if (!resultImage || !resultImage.src) return;
+    modalImage.src = resultImage.src;
+    modalImage.alt = resultImage.alt;
+    const idx = resultImage.dataset.pattern || '0';
+    modalSave.href = resultImage.src;
+    modalSave.download = `omikuji_daikichi_${idx}.PNG`;
+    if (!imageModal) return;
+    imageModal.setAttribute('aria-hidden', 'false');
+    // 一度クラスを確実にリセットしてから次フレームで add することで
+    // トランジション/アニメーションの起点を明確にする
+    imageModal.classList.remove('open');
+    requestAnimationFrame(() => {
         imageModal.classList.add('open');
     });
+}
 
-    // 閉じるボタン
-    modalClose.addEventListener('click', () => {
-        imageModal.classList.remove('open');
-        imageModal.setAttribute('aria-hidden', 'true');
-    });
+function closeModal() {
+    if (!imageModal) return;
+    imageModal.classList.remove('open');
+    imageModal.setAttribute('aria-hidden', 'true');
+}
 
-    // モーダルのオーバーレイクリックで閉じる
+// 画像クリックは上書きで一度だけ登録（多重登録を防ぐ）
+if (resultImage) {
+    resultImage.style.cursor = 'pointer';
+    resultImage.onclick = openModal;
+}
+
+if (modalClose) modalClose.onclick = closeModal;
+
+if (imageModal) {
     imageModal.addEventListener('click', (e) => {
-        if (e.target === imageModal) {
-            imageModal.classList.remove('open');
-            imageModal.setAttribute('aria-hidden', 'true');
-        }
+        if (e.target === imageModal) closeModal();
     });
+}
 
-    // Escキーで閉じる
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-            imageModal.classList.remove('open');
-            imageModal.setAttribute('aria-hidden', 'true');
-        }
-    });
-
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeModal();
 });
+
+// おみくじを引く処理
+if (drawButton) {
+    drawButton.addEventListener('click', () => {
+        // 既存のクラスを削除
+        if (resultDisplay) resultDisplay.className = '';
+        document.body.className = '';
+
+        // 表示テキストはクリアして、画像のみ表示する
+        if (resultDisplay) resultDisplay.textContent = '';
+
+        if (resultImage) {
+            resultImage.style.display = 'none';
+            resultImage.src = '';
+        }
+
+        // 画像パターン（daikichi_1.PNG ～ daikichi_8.PNG）をランダムに選ぶ
+        const imageIndex = Math.floor(Math.random() * 8) + 1;
+        const daikichiSrc = `daikichi_${imageIndex}.PNG`;
+
+        // 画像のみをランダム表示（テキストは表示しない）
+        document.body.classList.add(`daikichi_${imageIndex}`);
+        if (resultImage) {
+            resultImage.src = daikichiSrc;
+            resultImage.alt = `おみくじ画像（パターン${imageIndex}）`;
+            // 選択したパターン番号を data 属性に保存（モーダル用）
+            resultImage.dataset.pattern = imageIndex;
+            resultImage.style.display = 'block';
+        }
+
+        // ボタンの文言を「もういっかい引く」に変更
+        if (drawButton) {
+            drawButton.textContent = 'もういっかい引く';
+            drawButton.setAttribute('aria-label', 'もういっかい引く');
+        }
+    });
+}
