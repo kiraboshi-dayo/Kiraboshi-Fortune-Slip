@@ -321,3 +321,73 @@ body.daikichi_8 {
   align-items: center;
 }
 
+/* --- ローディングオーバーレイ（可愛い） --- */
+.loading-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255,255,255,0.85);
+  z-index: 2000;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 240ms ease, visibility 240ms linear;
+}
+.loading-overlay.show {
+  visibility: visible;
+  opacity: 1;
+}
+.loading-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 22px;
+  border-radius: 14px;
+  background: rgba(255,255,255,0.96);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+}
+.loader {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.loader .star {
+  width: 18px;
+  height: 18px;
+  display: block;
+  fill: #3860d0;
+  transform-origin: center;
+  animation: loader-pulse 900ms infinite ease-in-out;
+}
+.loader .star:nth-child(2) { animation-delay: 120ms; }
+.loader .star:nth-child(3) { animation-delay: 240ms; }
+
+/* 星の角を丸く見せる：path に丸いストロークを入れる */
+.loader .star path {
+  stroke: #3860d0;
+  stroke-width: 1.6px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  fill: #3860d0; /* 塗りはそのまま */
+}
+@keyframes loader-pulse {
+  0% { transform: translateY(0) scale(1); opacity: 1; }
+  50% { transform: translateY(-8px) scale(1.15); opacity: 0.9; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+.loading-text {
+  font-size: 0.95rem;
+  color: #333;
+  font-weight: 700;
+  letter-spacing: .03em;
+}
+
+/* モバイル時にローディングボックスを少し大きくする */
+@media (max-width: 480px) {
+  .loading-box { padding: 14px 18px; border-radius: 12px; }
+  .loader span { width: 12px; height: 12px; }
+  .loading-text { font-size: 0.9rem; }
+}
+

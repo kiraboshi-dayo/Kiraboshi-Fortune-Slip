@@ -6,6 +6,7 @@ const imageModal = document.getElementById('imageModal');
 const modalImage = document.getElementById('modalImage');
 const modalClose = document.getElementById('modalClose');
 const modalSave = document.getElementById('modalSave');
+const loadingOverlay = document.getElementById('loadingOverlay');
 
 // モーダルを開く処理（確実にアニメーションが発火するように RAF を使う）
 function openModal() {
@@ -50,38 +51,58 @@ document.addEventListener('keydown', (e) => {
 });
 
 // おみくじを引く処理
+function showLoading() {
+    if (!loadingOverlay) return;
+    loadingOverlay.classList.add('show');
+    loadingOverlay.setAttribute('aria-hidden', 'false');
+}
+
+function hideLoading() {
+    if (!loadingOverlay) return;
+    loadingOverlay.classList.remove('show');
+    loadingOverlay.setAttribute('aria-hidden', 'true');
+}
+
 if (drawButton) {
     drawButton.addEventListener('click', () => {
-        // 既存のクラスを削除
-        if (resultDisplay) resultDisplay.className = '';
-        document.body.className = '';
+        // 可愛いローディングを表示（短い遅延を挟んで結果を表示）
+        showLoading();
 
-        // 表示テキストはクリアして、画像のみ表示する
-        if (resultDisplay) resultDisplay.textContent = '';
+        setTimeout(() => {
+            // 既存のクラスを削除
+            if (resultDisplay) resultDisplay.className = '';
+            document.body.className = '';
 
-        if (resultImage) {
-            resultImage.style.display = 'none';
-            resultImage.src = '';
-        }
+            // 表示テキストはクリアして、画像のみ表示する
+            if (resultDisplay) resultDisplay.textContent = '';
 
-        // 画像パターン（daikichi_1.PNG ～ daikichi_8.PNG）をランダムに選ぶ
-        const imageIndex = Math.floor(Math.random() * 8) + 1;
-        const daikichiSrc = `daikichi_${imageIndex}.PNG`;
+            if (resultImage) {
+                resultImage.style.display = 'none';
+                resultImage.src = '';
+            }
 
-        // 画像のみをランダム表示（テキストは表示しない）
-        document.body.classList.add(`daikichi_${imageIndex}`);
-        if (resultImage) {
-            resultImage.src = daikichiSrc;
-            resultImage.alt = `おみくじ画像（パターン${imageIndex}）`;
-            // 選択したパターン番号を data 属性に保存（モーダル用）
-            resultImage.dataset.pattern = imageIndex;
-            resultImage.style.display = 'block';
-        }
+            // 画像パターン（daikichi_1.PNG ～ daikichi_8.PNG）をランダムに選ぶ
+            const imageIndex = Math.floor(Math.random() * 8) + 1;
+            const daikichiSrc = `daikichi_${imageIndex}.PNG`;
 
-        // ボタンの文言を「もういっかい引く」に変更
-        if (drawButton) {
-            drawButton.textContent = 'もういっかい引く';
-            drawButton.setAttribute('aria-label', 'もういっかい引く');
-        }
+            // 画像のみをランダム表示（テキストは表示しない）
+            document.body.classList.add(`daikichi_${imageIndex}`);
+            if (resultImage) {
+                resultImage.src = daikichiSrc;
+                resultImage.alt = `おみくじ画像（パターン${imageIndex}）`;
+                // 選択したパターン番号を data 属性に保存（モーダル用）
+                resultImage.dataset.pattern = imageIndex;
+                resultImage.style.display = 'block';
+            }
+
+            // ボタンの文言を「もういっかい引く」に変更
+            if (drawButton) {
+                drawButton.textContent = 'もういっかい引く';
+                drawButton.setAttribute('aria-label', 'もういっかい引く');
+            }
+
+            // ローディングを隠す
+            hideLoading();
+        }, 800); /* 800ms の可愛い待ち時間 */
     });
 }
