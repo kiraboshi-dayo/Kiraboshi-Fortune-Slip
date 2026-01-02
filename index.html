@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewpoint" content="width=device-width", initial-scale="1.0">
+<title>おみくじ</title>
+<link rel="stylesheet" href="style.css">
+<script src="script.js" defer></script>
+<!--フォントメガ丸-->
+<script>
+    (function(d) {
+      var config = {
+        kitId: 'vmj6bcq',
+        scriptTimeout: 3000,
+        async: true
+      },
+      h=d.documentElement,t=setTimeout(function(){h.className=h.className.replace(/\bwf-loading\b/g,"")+" wf-inactive";},config.scriptTimeout),tk=d.createElement("script"),f=false,s=d.getElementsByTagName("script")[0],a;h.className+=" wf-loading";tk.src='https://use.typekit.net/'+config.kitId+'.js';tk.async=true;tk.onload=tk.onreadystatechange=function(){a=this.readyState;if(f||a&&a!="complete"&&a!="loaded")return;f=true;clearTimeout(t);try{Typekit.load(config)}catch(e){}};s.parentNode.insertBefore(tk,s)
+    })(document);
+  </script>
+</head>
+
+<body>
+    <header>
+      <img id="headerLogo" src="kiraboshi_daikichi.PNG" alt="きらぼしの大吉みくじロゴ">
+    </header>
+
+    <main>
+  <button id="drawButton" type="button">おみくじを引く</button>
+  <h2 id="resultDisplay">???</h2>
+  <img id="resultImage" src="" alt="おみくじ画像が出るよ！" />
+    </main>
+
+    <!-- 画像拡大モーダル -->
+    <div id="imageModal" class="image-modal" aria-hidden="true">
+      <div class="modal-box" role="dialog" aria-modal="true">
+        <button id="modalClose" class="modal-close" aria-label="閉じる">✕</button>
+        <img id="modalImage" src="" alt="拡大画像" />
+        <a id="modalSave" class="modal-save" href="#" download>画像を保存</a>
+      </div>
+    </div>
+    <footer>
+        <p>©️kiraboshi</p>
+    </footer>
+</body>
+</html>
